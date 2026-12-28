@@ -37,3 +37,24 @@ The smooth criterion selects 0.81. Raw accuracy alone on those first 50,000 exam
 * Explored integer quantization, bitwise brightness mappings and fractional powers. Several close variants were scored on the same public MNIST test set. A power of 0.825 reached the same 9,539 correct as 0.81 and took one more byte.
 
 Only the selected entries and brightness sweeps are included as runnable experiments. The public scores are exploratory. The [QMNIST check](results/qmnist.txt) uses the additional 50,000 digits only, after the entries were fixed. The 148-byte entry got 23 more right than the 143-byte baseline and five fewer right than the 147-byte entry.
+
+## Distilling a larger classifier into 54 bytes
+
+[d143](entries/d143.py) and [d147](entries/d147.py) share a new weight string. Thirteen of its 54 bytes differ from the AjanRaj baseline. The files contain four raw control characters. Download them as files to preserve the byte count. Each runs alone with PyLab and a single image.
+
+The teacher corrects slant, extracts gradient products and projects them onto sine functions. The student keeps the original 54 features. The search combines 60% one-hot labels and 40% soft teacher targets on the first 50,000 training images. It starts at 27 [saved checkpoints](research/starts.hex) from earlier local searches. Each step estimates the gradient and Hessian on a random batch. A C++ routine proposes byte substitutions by annealing a quadratic approximation to the loss. The Python code also crosses high-ranking strings and scores candidates on difficult examples. The search uses exponent 0.81. We evaluated the same weights with and without a brightness transform.
+
+| Entry | Exponent | First 50k train | Last 10k train | MNIST test | QMNIST extra |
+|---|---:|---:|---:|---:|---:|
+| d143 | 1 | 47,281 | 9,533 | 9,525 | 47,300 |
+| d147 | 0.7 | 47,301 | 9,540 | 9,519 | 47,309 |
+
+Training counts use the batched float32 feature approximation. Both test columns come from executing each submitted source file on every image. Against m147, d147 fixed 630 errors and introduced 585 on QMNIST, a net gain of 45 on 50,000 examples. On MNIST it fixed 102 and introduced 121. The results do not establish a consistent advantage. In particular, the last 10,000 training images have been used in previous searches.
+
+To repeat the search from the saved checkpoints, install a C++17 compiler and run this command on macOS or Linux.
+
+```sh
+OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run --python 3.12 --with-requirements requirements.txt python research/distill.py
+```
+
+The [reference log](results/distill.txt) includes the final weights in hexadecimal. Local runs with Python 3.12 and 3.14 and Apple Clang reproduced the same weights. Floating-point arithmetic and the C++ implementation of random shuffling can vary by platform. Running verify.py requires no compiler.

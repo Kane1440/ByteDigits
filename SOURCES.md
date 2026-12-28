@@ -13,3 +13,7 @@ The evaluation archive comes from [Keras MNIST](https://storage.googleapis.com/t
 ## Secondary evaluation
 
 [QMNIST](https://github.com/facebookresearch/qmnist#21-using-the-qmnist-extended-testing-set) provides a reconstruction of the original 10,000 test digits followed by 50,000 additional digits. Only that second group is used for the extra evaluation. The loader verifies both files with SHA-256 and does not place them in this repository.
+
+## Training-only teacher
+
+The deskewing, sine projection and packed weight design in [distill.py](research/distill.py) build on the [Solstice Jelly model](https://x.com/SolsticeEm73365/status/2137352725448818863). The script includes a locally refined 200-byte teacher checkpoint. The two student entries use the 54-feature design above. The teacher, initial search checkpoints and C++ optimizer are used only when repeating the search.
