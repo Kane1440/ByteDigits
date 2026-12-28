@@ -3,11 +3,13 @@ QMNIST extra 50k
 ajanraj143.py   143 bytes   47236/50000   94.472%
 m147.py         147 bytes   47264/50000   94.528%
 m148.py         148 bytes   47259/50000   94.518%
+g149.py         149 bytes   47259/50000   94.518%
 d143.py         143 bytes   47300/50000   94.600%
 d147.py         147 bytes   47309/50000   94.618%
 m148 vs baselines/ajanraj143.py   fixed 116   lost 93
 m148 vs m147.py   fixed 9   lost 14
 m148 vs entries/d143.py   fixed 583   lost 624
 m148 vs entries/d147.py   fixed 589   lost 639
+g149 vs m148.py   fixed 0   lost 0
 entries/d143.py vs baselines/ajanraj143.py   fixed 629   lost 565
 entries/d147.py vs m147.py   fixed 630   lost 585

@@ -7,8 +7,8 @@ from data import ROOT, mnist, qmnist50k
 
 DISTILLED = ["entries/d143.py", "entries/d147.py"]
 PUBLIC = ["baselines/ajanraj143.py", "m145.py", "m146.py",
-          "m147.py", "m148.py", "m149.py"] + DISTILLED
-HOLDOUT = ["baselines/ajanraj143.py", "m147.py", "m148.py"] + DISTILLED
+          "m147.py", "m148.py", "m149.py", "entries/g149.py"] + DISTILLED
+HOLDOUT = ["baselines/ajanraj143.py", "m147.py", "m148.py", "entries/g149.py"] + DISTILLED
 
 
 def evaluate(path, images):
@@ -57,6 +57,8 @@ def main():
         for name in ["baselines/ajanraj143.py", "m147.py", *DISTILLED]:
             old = results[name] == y
             print(f"m148 vs {name}   fixed {sum(new & ~old)}   lost {sum(old & ~new)}")
+        best = results["entries/g149.py"] == y
+        print(f"g149 vs m148.py   fixed {sum(best & ~new)}   lost {sum(new & ~best)}")
         for name, ref in zip(DISTILLED, ("baselines/ajanraj143.py", "m147.py")):
             new, old = results[name] == y, results[ref] == y
             print(f"{name} vs {ref}   fixed {sum(new & ~old)}   lost {sum(old & ~new)}")

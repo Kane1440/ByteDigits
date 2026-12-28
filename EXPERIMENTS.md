@@ -4,7 +4,7 @@
 
 The input is a single MNIST digit. The classifier computes gradients twice, multiplies by the original image, applies an inverse real FFT, then takes a 3 × 3 × 2 × 3 block. The 54 bytes from AjanRaj expand into a 10 × 54 integer matrix by raising each byte to powers 11 through 20 in signed 64-bit arithmetic. Overflow is part of the model. Changing the arithmetic to Python arbitrary-precision integers changes the predictions.
 
-The two leading entries change only the brightness mapping inside the derivatives.
+The original m147 and m148 entries change only the brightness mapping inside the derivatives.
 
 | Expression before the inverse transform | Bytes in classifier | MNIST correct |
 |---|---:|---:|
@@ -36,7 +36,7 @@ The smooth criterion selects 0.81. Raw accuracy alone on those first 50,000 exam
 * Searched nearby byte changes jointly using a second-order approximation to the classification loss. One three-byte change scored 95.16% on MNIST. Two versions optimized with small affine perturbations both scored 95.23%.
 * Explored integer quantization, bitwise brightness mappings and fractional powers. Several close variants were scored on the same public MNIST test set. A power of 0.825 reached the same 9,539 correct as 0.81 and took one more byte.
 
-Only the selected entries and brightness sweeps are included as runnable experiments. The public scores are exploratory. The [QMNIST check](results/qmnist.txt) uses the additional 50,000 digits only, after the entries were fixed. The 148-byte entry got 23 more right than the 143-byte baseline and five fewer right than the 147-byte entry.
+The public scores are exploratory. The [QMNIST check](results/qmnist.txt) uses the additional 50,000 digits only, after the entries were fixed. The 148-byte entry got 23 more right than the 143-byte baseline and five fewer right than the 147-byte entry.
 
 ## Distilling a larger classifier into 54 bytes
 
@@ -58,3 +58,17 @@ OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run --python 3.12 --with-requ
 ```
 
 The [reference log](results/distill.txt) includes the final weights in hexadecimal. Local runs with Python 3.12 and 3.14 and Apple Clang reproduced the same weights. Floating-point arithmetic and the C++ implementation of random shuffling can vary by platform. Running verify.py requires no compiler.
+
+## A 149-byte entry with exponent 0.811
+
+We used the same smooth training objective on a grid of 201 exponents from 0.700 to 0.900 in steps of 0.001. The [full grid](results/fine.txt) includes public test results. We inspected them during selection, so the 95.40% score is exploratory. Exponents 0.811 through 0.818 tied at 9,540. Among the eight, 0.811 gave the most correct predictions on the first 50,000 training examples. It also maximized the existing smooth training objective across all 201 choices.
+
+| Exponent | First 50k correct | Last 10k correct | Smooth score | Public correct |
+|---|---:|---:|---:|---:|
+| 0.810 | 47,229 | 9,517 | 44,378.36689 | 9,539 |
+| 0.811 | 47,231 | 9,516 | 44,378.36870 | 9,540 |
+| 0.812 | 47,230 | 9,515 | 44,378.36697 | 9,540 |
+
+[The actual 149-byte source](entries/g149.py) fixed one more digit with no regressions on MNIST compared with m148. The 0.811 exponent uses the last available byte. The weight string is unchanged. Run `python sweep.py --fine` for the grid and `python verify.py` for per-image execution.
+
+Additional local trials crossed the 13 differing bytes of the baseline and distilled models. All 8,192 combinations were screened on a training subset before progressively rescoring the finalists. The original distilled string retained the highest combined accuracy and confidence score for exponents 0.7, 0.81 and 1. We also tried changing the directional gradient spacing and adding a constant before the inverse transform. Adding 3 at exponent 0.8 tied m148 at 9,539 and cost one more byte.
