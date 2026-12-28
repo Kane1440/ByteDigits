@@ -9,3 +9,7 @@ The Python entries build on three published classifiers.
 The experiments here reuse these ideas and, in several entries, the published weights. The byte count includes all weights, imports, and inference logic. The harness supplies a single standard MNIST image as `X` and reads the result from `p`. Python, installed packages, the dataset and the harness are excluded.
 
 The evaluation archive comes from [Keras MNIST](https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz). No dataset files are included.
+
+## Secondary evaluation
+
+[QMNIST](https://github.com/facebookresearch/qmnist#21-using-the-qmnist-extended-testing-set) provides a reconstruction of the original 10,000 test digits followed by 50,000 additional digits. Only that second group is used for the extra evaluation. The loader verifies both files with SHA-256 and does not place them in this repository.

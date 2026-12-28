@@ -1,0 +1,7 @@
+Python 3.14.6  NumPy 2.4.6  Matplotlib 3.11.0
+QMNIST extra 50k
+ajanraj143.py   143 bytes   47236/50000   94.472%
+m147.py         147 bytes   47264/50000   94.528%
+m148.py         148 bytes   47259/50000   94.518%
+m148 vs baselines/ajanraj143.py   fixed 116   lost 93
+m148 vs m147.py   fixed 9   lost 14

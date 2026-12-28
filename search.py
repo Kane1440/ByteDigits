@@ -1,20 +1,9 @@
-"""Repeat the brightness exponent search on the 60,000 training images."""
-from pathlib import Path
+"""Repeat the initial four-point sweep on the MNIST training split."""
 import numpy as np
-
-cache = Path.home() / ".cache/mnist-golf/mnist.npz"
-if not cache.exists():
-    raise SystemExit("Run verify.py first to cache MNIST.")
-with np.load(cache) as data:
-    x, y = data["x_train"], data["y_train"]
-
-# Fixed weights from https://x.com/ajanraj25/status/2137349217542668606
-source = Path(__file__).with_name("m147.py").read_bytes()
-seed = source.split(b'"')[1]
-weights = np.array(list(seed)) ** np.c_[11:21]
+from data import ROOT, mnist
 
 
-def predict(batch, exponent):
+def predict(batch, exponent, weights):
     # Exclude the batch axis from both gradients and from the Fourier transform.
     a = np.stack(np.gradient(batch ** exponent, axis=(1, 2)), axis=1)
     h = np.stack(np.gradient(a, axis=(1, 2, 3)), axis=1)
@@ -26,6 +15,16 @@ def predict(batch, exponent):
     return (features @ weights.T).argmin(axis=1)
 
 
-for power in (1.0, .9, .8, .7):
-    predictions = np.concatenate([predict(chunk, power) for chunk in np.split(x, 300)])
-    print(f"power={power}  {sum(predictions == y)}/{len(y)}  {np.mean(predictions == y):.4%}", flush=True)
+def search():
+    x, y = mnist("train")
+    src = (ROOT / "baselines/ajanraj143.py").read_bytes()
+    seed = src.split(b'"')[1]
+    weights = np.array(list(seed), dtype=np.int64) ** np.c_[11:21]
+    for power in (1.0, .9, .8, .7):
+        predictions = np.concatenate([predict(chunk, power, weights)
+                                      for chunk in np.split(x, 300)])
+        print(f"power={power}  {sum(predictions == y)}/{len(y)}  {np.mean(predictions == y):.4%}", flush=True)
+
+
+if __name__ == "__main__":
+    search()

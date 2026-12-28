@@ -1,0 +1,10 @@
+Python 3.12.16  NumPy 2.5.5  Matplotlib 3.11.2
+MNIST test
+ajanraj143.py   143 bytes   9531/10000   95.310%
+m145.py         145 bytes   9534/10000   95.340%
+m146.py         146 bytes   9534/10000   95.340%
+m147.py         147 bytes   9538/10000   95.380%
+m148.py         148 bytes   9539/10000   95.390%
+m149.py         149 bytes   9534/10000   95.340%
+m148 vs baselines/ajanraj143.py   fixed 19   lost 11
+m148 vs m147.py   fixed 4   lost 3
