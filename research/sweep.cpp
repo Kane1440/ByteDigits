@@ -3,7 +3,7 @@
 #include <random>
 #include <vector>
 using namespace std;
-// Internal kernel for 54 features, 10 classes and at most 128 byte codes.
+// Internal kernel for 10 classes and at most 256 byte codes.
 // Each sweep resamples one byte at a time from a quadratic loss approximation.
 extern "C" void sweep(int seed, int n, int m, int k, int *start, float *C,
                       float *G, float *H, float temp, int sweeps, float decay,

@@ -114,7 +114,7 @@ def compile_kernel(tmp):
     return cycle
 
 
-def batch(C, G, H, u, T, ns, num, decay, rng, noise=1.0):
+def batch(C, G, H, u, T, ns, num, decay, rng, noise=1.0, codes=codes):
     c = np.ascontiguousarray(C[codes], dtype="f")
     a = np.array([np.where(codes == i)[0][0] for i in u], dtype="i")
     G = np.ascontiguousarray(G, dtype="f")

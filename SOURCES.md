@@ -17,3 +17,9 @@ The evaluation archive comes from [Keras MNIST](https://storage.googleapis.com/t
 ## Training-only teacher
 
 The deskewing, sine projection and packed weight design in [distill.py](research/distill.py) build on the [Solstice Jelly model](https://x.com/SolsticeEm73365/status/2137352725448818863). The script includes a locally refined 200-byte teacher checkpoint. The two student entries use the 54-feature design above. The teacher, initial search checkpoints and C++ optimizer are used only when repeating the search.
+
+## Jelly
+
+The [Solstice 128-byte program](https://x.com/SolsticeEm73365/status/2137422133123063925) and [reported result](https://x.com/SolsticeEm73365/status/2137418730401599770) are the baseline for the Jelly experiments. The 147-byte derivative retains its projection and sine-weight design. We changed the deskew rule and optimized the weight codes with this repository's search kernel.
+
+The [Jelly interpreter](https://github.com/DennisMitchell/jelly/tree/70c9fd93ab009c05dc396f8cc091f72b212fb188) supplies the code page and the language semantics. The scored files use its single-byte file mode. The UTF-8 rendering is provided separately for reading.

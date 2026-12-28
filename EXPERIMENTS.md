@@ -72,3 +72,24 @@ We used the same smooth training objective on a grid of 201 exponents from 0.700
 [The actual 149-byte source](entries/g149.py) fixed one more digit with no regressions on MNIST compared with m148. The 0.811 exponent uses the last available byte. The weight string is unchanged. Run `python sweep.py --fine` for the grid and `python verify.py` for per-image execution.
 
 Additional local trials crossed the 13 differing bytes of the baseline and distilled models. All 8,192 combinations were screened on a training subset before progressively rescoring the finalists. The original distilled string retained the highest combined accuracy and confidence score for exponents 0.7, 0.81 and 1. We also tried changing the directional gradient spacing and adding a constant before the inverse transform. Adding 3 at exponent 0.8 tied m148 at 9,539 and cost one more byte.
+
+## Jelly in 147 bytes
+
+[Solstice's 128-byte program](https://x.com/SolsticeEm73365/status/2137422133123063925) has 72 weight codes. Each code generates ten coefficients by taking the sine of its first ten integer powers. The readout uses a truncated dot product against three projected gradient channels. This leaves room for more features without changing the projection.
+
+1. We extended the initial vector to 90 codes with zeros. We optimized a regularized second-order approximation on the first 50,000 training images. We used the remaining 10,000 for diagnostics. The selected run changed 10 of the 72 starting codes and used 15 additional positions after pruning. Trailing codes 0 and 1 give the same contribution to every class, so their three final positions were removed.
+2. The baseline shifts image rows according to a mixed moment divided by a fixed million. The new version divides by 38 times the image's total brightness. This keeps darker, heavier strokes from producing larger shifts just because they contain more ink. The four extra code bytes bring the total to 147.
+3. We compared multiple weight searches and divisors on public MNIST. Its score is exploratory. The two files were fixed before comparing them on QMNIST extra. We used the original interpreter on every MNIST example and a batched NumPy translation on QMNIST, checking its first 64 predictions per entry against Jelly.
+
+| Program | Bytes | MNIST correct | QMNIST extra correct |
+|---|---:|---:|---:|
+| Solstice | 128 | 9,718 | 48,432 |
+| j147 | 147 | 9,754 | 48,547 |
+
+On MNIST j147 fixed 88 errors and introduced 52. On QMNIST extra it fixed 427 and introduced 312. The comparison uses a common 149-byte budget. The original is 19 bytes shorter.
+
+The [search script](research/train_jelly.py) reproduces the selected weight run and applies the selected divisor. It requires a C++17 compiler. The [reference output](results/jelly-train.txt) records the resulting file in hex. Random shuffling and linear algebra can differ across platforms. The scored Jelly program has no dependency on these search tools.
+
+```sh
+OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run --python 3.12 --with-requirements requirements-jelly.txt python research/train_jelly.py
+```
