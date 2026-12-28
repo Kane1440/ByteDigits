@@ -1,6 +1,13 @@
-# MNIST under 150 bytes
+# ByteDigits · 不到 150 字节的 MNIST 分类器
 
 [English](README.en.md) · [代码来源](SOURCES.md) · [实验记录](EXPERIMENTS.md)
+
+<p align="center">
+  <img src="promo/media/ByteDigits-ZH-loop.gif" width="560" alt="手写数字经 87 个特征分类，底部是完整的 147 字节 Jelly 源码">
+</p>
+<p align="center">
+  <strong>下载 20 秒演示视频</strong> &nbsp; <a href="promo/media/ByteDigits-ZH.mp4?raw=true">中文 MP4</a> &nbsp;·&nbsp; <a href="promo/media/ByteDigits-EN.mp4?raw=true">English MP4</a>
+</p>
 
 ## Jelly 版 · 147 字节 · 97.54%
 

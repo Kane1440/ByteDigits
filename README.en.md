@@ -1,6 +1,13 @@
-# MNIST under 150 bytes
+# ByteDigits · MNIST under 150 bytes
 
 [中文](README.md) · [Credits](SOURCES.md) · [Experiments](EXPERIMENTS.md)
+
+<p align="center">
+  <img src="promo/media/ByteDigits-EN-loop.gif" width="560" alt="Handwritten digits, 87 features, predictions and the complete 147-byte Jelly source">
+</p>
+<p align="center">
+  <strong>Download the 20-second demo</strong> &nbsp; <a href="promo/media/ByteDigits-EN.mp4?raw=true">English MP4</a> &nbsp;·&nbsp; <a href="promo/media/ByteDigits-ZH.mp4?raw=true">中文 MP4</a>
+</p>
 
 ## Jelly · 147 bytes · 97.54%
 

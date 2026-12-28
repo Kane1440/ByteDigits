@@ -12,10 +12,10 @@ Run from the repository root on a Mac with Helvetica Neue, Menlo and PingFang SC
 work=$(mktemp -d)
 uv run --python 3.12 --with-requirements requirements-jelly.txt python promo/prepare.py "$work/film.npz"
 for lang in en zh; do
-    for cut in full loop; do
+    for cut in full loop gif; do
         uv run --python 3.14 --with Pillow==12.3.0 --with numpy==2.4.6 --with imageio-ffmpeg==0.8.2 python promo/render.py "$work/film.npz" ../ByteDigits-promo "$lang" "$cut"
     done
 done
 ```
 
-The renderer writes 1080 × 1080 H.264 MP4 files at 30 fps and a PNG cover for each cut. Raw MNIST images and local font files are excluded from Git.
+The renderer writes 1080 × 1080 H.264 MP4 files at 30 fps and a PNG cover for each cut. The gif option writes the 8-second README loop at 800 × 800 with a shared palette. The files in [media](media/) are the two localized GIFs and the full-length MP4s. Raw MNIST images and local font files are excluded from Git.

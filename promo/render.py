@@ -19,7 +19,8 @@ EN = sys.argv[3] == "en"
 lang = "EN" if EN else "ZH"
 W = 1080
 fps = 30
-loop = "loop" in sys.argv
+gif = "gif" in sys.argv
+loop = "loop" in sys.argv or gif
 duration = 8 if loop else 20
 paper = "#F9F9F2"
 ink = "#111420"
@@ -485,7 +486,14 @@ def demo(t):
     prev = strip[order[j - 1]]
     txt(58, 84, "147 bytes", 89, ink)
     txt(
-        1018, 88, tr("97.54% on MNIST", "MNIST 准确率 97.54%"), 51, blue, "b", "r", -0.45
+        1018,
+        88,
+        tr("97.54% on MNIST", "MNIST 准确率 97.54%"),
+        51,
+        blue,
+        "b",
+        "r",
+        -0.45,
     )
     rect(60, 149, 960, 2, ink)
     corners(183, 282, 209, ink)
@@ -531,12 +539,34 @@ def demo(t):
     return canvas
 
 
+def write_gif(path):
+    """Make a compact README loop directly from uncompressed frames."""
+    size = 800
+    palette = demo(0).resize((size, size), Image.Resampling.LANCZOS).quantize(256)
+    frames = []
+    for i in range(100):
+        frame = demo(i * 0.08).resize((size, size), Image.Resampling.LANCZOS)
+        frames.append(frame.quantize(palette=palette, dither=Image.Dither.NONE))
+    frames[0].save(
+        path,
+        save_all=True,
+        append_images=frames[1:],
+        loop=0,
+        duration=80,
+        disposal=1,
+        optimize=True,
+    )
+
+
 def main():
     global small_features
     name = "ByteDigits-" + lang + ("-loop" if loop else "")
     if loop:
         small_features = data["features"]
         small_features /= np.abs(small_features).max(1, keepdims=True)
+    if gif:
+        write_gif(out / f"{name}.gif")
+        return
     draw = demo if loop else frame
     if "proof" in sys.argv:
         sheet = Image.new("RGB", (1080, 1620), "white")
