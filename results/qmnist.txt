@@ -1,4 +1,4 @@
-Python 3.14.6  NumPy 2.4.6  Matplotlib 3.11.0
+Python 3.12.16  NumPy 2.5.5  Matplotlib 3.11.2
 QMNIST extra 50k
 ajanraj143.py   143 bytes   47236/50000   94.472%
 m147.py         147 bytes   47264/50000   94.528%
