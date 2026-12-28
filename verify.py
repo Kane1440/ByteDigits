@@ -5,9 +5,10 @@ import numpy as np
 from data import ROOT, mnist, qmnist50k
 
 
+DISTILLED = ["entries/d143.py", "entries/d147.py"]
 PUBLIC = ["baselines/ajanraj143.py", "m145.py", "m146.py",
-          "m147.py", "m148.py", "m149.py"]
-HOLDOUT = ["baselines/ajanraj143.py", "m147.py", "m148.py"]
+          "m147.py", "m148.py", "m149.py"] + DISTILLED
+HOLDOUT = ["baselines/ajanraj143.py", "m147.py", "m148.py"] + DISTILLED
 
 
 def evaluate(path, images):
@@ -53,9 +54,12 @@ def main():
         np.testing.assert_array_equal(results["m145.py"], results["m149.py"])
     if "m148.py" in results:
         new = results["m148.py"] == y
-        for name in ["baselines/ajanraj143.py", "m147.py"]:
+        for name in ["baselines/ajanraj143.py", "m147.py", *DISTILLED]:
             old = results[name] == y
             print(f"m148 vs {name}   fixed {sum(new & ~old)}   lost {sum(old & ~new)}")
+        for name, ref in zip(DISTILLED, ("baselines/ajanraj143.py", "m147.py")):
+            new, old = results[name] == y, results[ref] == y
+            print(f"{name} vs {ref}   fixed {sum(new & ~old)}   lost {sum(old & ~new)}")
 
 
 if __name__ == "__main__":
