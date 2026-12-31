@@ -1,2 +1,0 @@
-numpy==2.5.5
-jellylanguage @ git+https://github.com/DennisMitchell/jelly.git@70c9fd93ab009c05dc396f8cc091f72b212fb188

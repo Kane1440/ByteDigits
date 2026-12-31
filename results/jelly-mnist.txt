@@ -1,4 +1,0 @@
-MNIST test 10000 Python 3.12.16 NumPy 2.5.5
-solstice128.jelly 128 bytes 9718/10000 97.180% Jelly matched 10000/10000
-j147.jelly 147 bytes 9754/10000 97.540% Jelly matched 10000/10000
-fixed 88 lost 52 net 36

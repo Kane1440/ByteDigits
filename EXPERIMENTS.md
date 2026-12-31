@@ -1,95 +1,68 @@
-# Experiments
+# ByteDigits experiments
 
-## What changed
+[中文首页](README.md) · [English overview](README.en.md) · [Sources](SOURCES.md)
 
-The input is a single MNIST digit. The classifier computes gradients twice, multiplies by the original image, applies an inverse real FFT, then takes a 3 × 3 × 2 × 3 block. The 54 bytes from AjanRaj expand into a 10 × 54 integer matrix by raising each byte to powers 11 through 20 in signed 64-bit arithmetic. Overflow is part of the model. Changing the arithmetic to Python arbitrary-precision integers changes the predictions.
+## Diagonal
 
-The original m147 and m148 entries change only the brightness mapping inside the derivatives.
+**82 字节 = 43 字节逻辑 + 39 字节权重。** 整个 [Jelly 程序](entries/diagonal82.jelly) 接受一张 28 × 28 原始灰度图，输出 0 到 9 的类别。运行时没有外部权重文件。
 
-| Expression before the inverse transform | Bytes in classifier | MNIST correct |
-|---|---:|---:|
-| `X*d(d(X))` | 143 | 9,531 |
-| `X*d(d(X**.8))` | 147 | 9,538 |
-| `X*d(d(X**.81))` | 148 | 9,539 |
+1. **平滑。** 交替转置并将相邻行相加，重复八次，得到 24 × 24 的图，再逐像素开平方。
+2. **提取方向。** 设相邻两行分别是 `a b` 和 `c d`。计算 `w = (a − d) + i(b − c)`。两个差分有相同的中心。用 `w²` 表示笔画的方向和强度，反向梯度会得到同一个值。Jelly 里的 `æịƝZṠæị¥Ɲ²` 用两次复数构造、一次共轭和一次平方实现这一步。
+3. **压缩空间信息。** 对 23 × 23 的方向图沿两轴作正弦投影，基函数为 `sin(kj/10)`，其中 `k = 1…6`，`j = 1…23`。按解释器顺序交替展开实部与虚部，得到 72 个实数。82 字节版只用前 31 个。
+4. **打分。** 十个数字共用特征，每个数字选取其中一部分求和。把 310 个二值系数按类别拼接为整数，用 Jelly 的 250 进制字面量存储。最高位固定为 1，避免解码时丢位。搜索时会排除过长的编码和会被解释为换行的字节。
 
-For instance, a pixel at one quarter of peak brightness goes from 25% to about 32.5% relative brightness with the 0.81 exponent. The outer multiplier still uses the unmodified image.
+[NumPy 实现](research/diagonal.py) 与 [单元测试](test_jelly.py) 覆盖全部 72 个通道、权重编解码、亮度缩放和并列最高分。测试集上没有并列，评测程序把并列视为未答对。
 
-## Searching the exponent
+## Training
 
-The initial [four-point sweep](search.py) compared powers 1, 0.9, 0.8 and 0.7 using all 60,000 training examples. The follow-up [fine sweep](sweep.py) evaluates 0.70 through 0.90 in increments of 0.01. It uses the first 50,000 training examples to choose the exponent and the last 10,000 as a diagnostic. The diagnostic split was also part of earlier experiments, so it is not a fresh holdout.
+训练从 MNIST 的 60,000 张训练图开始。先在连续区间内优化，逐步加大对非二值系数的惩罚。二值化后，在小批量上用二阶近似提出多位翻转，再把入选方案放到全部训练图上比较。保留同时考虑正确数和不同尺度分类间隔的一组解。
 
-For a fixed image, everything after the inner brightness transform is linear in its 784 transformed pixels. We move the Fourier projection and finite differences onto the class weights using their adjoints. We then add the resulting contributions for pixels of each gray level. A single multiplication of this 10 × 256 table by 21 candidate brightness curves gives all class scores. The script checks its predictions for 0.8 on the first 200 examples against the original Python entry.
+[训练脚本](research/train_diagonal.py) 从 342 位逐步缩减至 318 位，最终保留 310 位。每次从上一步保留最多 26 组候选，对每个类别优先保留排在前面的投影系数，再联合搜索。各阶段的随机种子和轮数固定在 `STAGES` 中。中间权重只保存在内存里。
 
-For each example the margin is the true class score minus the strongest competing score, using scores with the sign flipped so the largest wins. The reference scale is the RMS of the 54 features at exponent 0.8 with the inner image divided by 255. The sweep sums `tanh(10 * margin / scale)`. This gives more influence to near ties than to examples already far from the decision boundary.
-
-| Exponent | First 50k correct | Last 10k correct | Smooth score |
-|---|---:|---:|---:|
-| 0.80 | 47,229 | 9,520 | 44,378.1411 |
-| 0.81 | 47,229 | 9,517 | 44,378.3669 |
-| 0.82 | 47,230 | 9,514 | 44,378.2241 |
-
-The smooth criterion selects 0.81. Raw accuracy alone on those first 50,000 examples would have selected 0.82. The differences are small. [Full table](results/sweep.txt).
-
-## Other approaches tried locally
-
-* Compared absolute gradients, squared gradients, products of directional gradients and different Fourier slices with a fitted linear readout. Continuous-weight results were only a screening tool. The 149-byte limit also has to accommodate the classifier weights.
-* Searched nearby byte changes jointly using a second-order approximation to the classification loss. One three-byte change scored 95.16% on MNIST. Two versions optimized with small affine perturbations both scored 95.23%.
-* Explored integer quantization, bitwise brightness mappings and fractional powers. Several close variants were scored on the same public MNIST test set. A power of 0.825 reached the same 9,539 correct as 0.81 and took one more byte.
-
-The public scores are exploratory. The [QMNIST check](results/qmnist.txt) uses the additional 50,000 digits only, after the entries were fixed. The 148-byte entry got 23 more right than the 143-byte baseline and five fewer right than the 147-byte entry.
-
-## Distilling a larger classifier into 54 bytes
-
-[d143](entries/d143.py) and [d147](entries/d147.py) share a new weight string. Thirteen of its 54 bytes differ from the AjanRaj baseline. The files contain four raw control characters. Download them as files to preserve the byte count. Each runs alone with PyLab and a single image.
-
-The teacher corrects slant, extracts gradient products and projects them onto sine functions. The student keeps the original 54 features. The search combines 60% one-hot labels and 40% soft teacher targets on the first 50,000 training images. It starts at 27 [saved checkpoints](research/starts.hex) from earlier local searches. Each step estimates the gradient and Hessian on a random batch. A C++ routine proposes byte substitutions by annealing a quadratic approximation to the loss. The Python code also crosses high-ranking strings and scores candidates on difficult examples. The search uses exponent 0.81. We evaluated the same weights with and without a brightness transform.
-
-| Entry | Exponent | First 50k train | Last 10k train | MNIST test | QMNIST extra |
-|---|---:|---:|---:|---:|---:|
-| d143 | 1 | 47,281 | 9,533 | 9,525 | 47,300 |
-| d147 | 0.7 | 47,301 | 9,540 | 9,519 | 47,309 |
-
-Training counts use the batched float32 feature approximation. Both test columns come from executing each submitted source file on every image. Against m147, d147 fixed 630 errors and introduced 585 on QMNIST, a net gain of 45 on 50,000 examples. On MNIST it fixed 102 and introduced 121. The results do not establish a consistent advantage. In particular, the last 10,000 training images have been used in previous searches.
-
-To repeat the search from the saved checkpoints, install a C++17 compiler and run this command on macOS or Linux.
+在仓库根目录运行。训练需要 C++17 编译器，单独评测 Jelly 无需编译器。首次读取数据时下载到 `~/.cache/mnist-golf` 并校验。训练只会写入 `.cache/retrained/diagonal82.jelly`。
 
 ```sh
-OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run --python 3.12 --with-requirements requirements.txt python research/distill.py
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+uv run --python 3.12 --with-requirements requirements.txt python test_jelly.py
+uv run --python 3.12 --with-requirements requirements.txt python research/train_diagonal.py
+cmp entries/diagonal82.jelly .cache/retrained/diagonal82.jelly
+uv run --python 3.12 --with-requirements requirements.txt python verify_jelly.py --full --extra
 ```
 
-The [reference log](results/distill.txt) includes the final weights in hexadecimal. Local runs with Python 3.12 and 3.14 and Apple Clang reproduced the same weights. Floating-point arithmetic and the C++ implementation of random shuffling can vary by platform. Running verify.py requires no compiler.
+macOS、Apple Clang、Python 3.12.16 和 NumPy 2.5.5 环境下，重训文件与保存的程序逐字节相同。不同的浮点库和 C++ 随机排列实现可能改变搜索轨迹。[验证记录](results/diagonal.txt) 列出了文件和逐张预测的 SHA-256。
 
-## A 149-byte entry with exponent 0.811
+## Controls
 
-We used the same smooth training objective on a grid of 201 exponents from 0.700 to 0.900 in steps of 0.001. The [full grid](results/fine.txt) includes public test results. We inspected them during selection, so the 95.40% score is exploratory. Exponents 0.811 through 0.818 tied at 9,540. Among the eight, 0.811 gave the most correct predictions on the first 50,000 training examples. It also maximized the existing smooth training objective across all 201 choices.
+**第四个像素有多大作用？** 对照组用 `d = b + c − a` 估计第四角。其他处理、训练种子、310 位权重预算与搜索轮数保持相同。对照组单独训练，用 NumPy 计分。下表中的“修正”和“新增错误”均以估算第四角为参照。
 
-| Exponent | First 50k correct | Last 10k correct | Smooth score | Public correct |
+| 数据集 | 估算第四角 | 使用真实第四角 | 修正 | 新增错误 |
 |---|---:|---:|---:|---:|
-| 0.810 | 47,229 | 9,517 | 44,378.36689 | 9,539 |
-| 0.811 | 47,231 | 9,516 | 44,378.36870 | 9,540 |
-| 0.812 | 47,230 | 9,515 | 44,378.36697 | 9,540 |
+| MNIST 测试集 10,000 张 | 9,464 | 9,500 | 213 | 177 |
+| QMNIST 额外 50,000 张 | 47,124 | 47,162 | 1,004 | 966 |
 
-[The actual 149-byte source](entries/g149.py) fixed one more digit with no regressions on MNIST compared with m148. The 0.811 exponent uses the last available byte. The weight string is unchanged. Run `python sweep.py --fine` for the grid and `python verify.py` for per-image execution.
-
-Additional local trials crossed the 13 differing bytes of the baseline and distilled models. All 8,192 combinations were screened on a training subset before progressively rescoring the finalists. The original distilled string retained the highest combined accuracy and confidence score for exponents 0.7, 0.81 and 1. We also tried changing the directional gradient spacing and adding a constant before the inverse transform. Adding 3 at exponent 0.8 tied m148 at 9,539 and cost one more byte.
-
-## Jelly in 147 bytes
-
-[Solstice's 128-byte program](https://x.com/SolsticeEm73365/status/2137422133123063925) has 72 weight codes. Each code generates ten coefficients by taking the sine of its first ten integer powers. The readout uses a truncated dot product against three projected gradient channels. This leaves room for more features without changing the projection.
-
-1. We extended the initial vector to 90 codes with zeros. We optimized a regularized second-order approximation on the first 50,000 training images. We used the remaining 10,000 for diagnostics. The selected run changed 10 of the 72 starting codes and used 15 additional positions after pruning. Trailing codes 0 and 1 give the same contribution to every class, so their three final positions were removed.
-2. The baseline shifts image rows according to a mixed moment divided by a fixed million. The new version divides by 38 times the image's total brightness. This keeps darker, heavier strokes from producing larger shifts just because they contain more ink. The four extra code bytes bring the total to 147.
-3. We compared multiple weight searches and divisors on public MNIST. Its score is exploratory. The two files were fixed before comparing them on QMNIST extra. We used the original interpreter on every MNIST example and a batched NumPy translation on QMNIST, checking its first 64 predictions per entry against Jelly.
-
-| Program | Bytes | MNIST correct | QMNIST extra correct |
-|---|---:|---:|---:|
-| Solstice | 128 | 9,718 | 48,432 |
-| j147 | 147 | 9,754 | 48,547 |
-
-On MNIST j147 fixed 88 errors and introduced 52. On QMNIST extra it fixed 427 and introduced 312. The comparison uses a common 149-byte budget. The original is 19 bytes shorter.
-
-The [search script](research/train_jelly.py) reproduces the selected weight run and applies the selected divisor. It requires a C++17 compiler. The [reference output](results/jelly-train.txt) records the resulting file in hex. Random shuffling and linear algebra can differ across platforms. The scored Jelly program has no dependency on these search tools.
+这次训练多认对了 36 张 MNIST 和 38 张 QMNIST。这里只比较了一组固定种子，不能断言增益对每次训练都成立。[对照原始输出](results/diagonal-ablation.txt)
 
 ```sh
-OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run --python 3.12 --with-requirements requirements-jelly.txt python research/train_jelly.py
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+uv run --python 3.12 --with-requirements requirements.txt python research/ablation.py
+```
+
+## Evaluation
+
+默认验证 [Diagonal82](entries/diagonal82.jelly)。用 `--size 147` 切换到[旧版 j147](entries/j147.jelly)。两个程序共享解释器检查流程。默认核对前 64 张测试图，加 `--full` 逐张核对。加 `--extra` 另算训练集、QMNIST 额外集和单像素平移。
+
+- QMNIST 只取原测试集重建部分之后的 50,000 张图。单独用 `--qmnist --full` 可逐张核对额外集。
+- 平移测试将每张 MNIST 测试图分别向上、下、左、右移一像素，边缘补零。新版答对 36,905 / 40,000 张。
+- 训练代码只读训练集。研发时看过多个设计的公开测试分数及额外集结果，分数应视为探索性结果。
+
+## MNIST-C
+
+在 150,000 张受扰动的图上，Diagonal82 答对 **121,039 张，平均 80.69%**。亮度变化为 94.88%，雾为 91.93%，条纹遮挡为 59.30%，平移为 34.02%。这里的平移使用数据集自带的图像，与上文单独移动一个像素的测试条件不同。[全部 15 项结果](results/diagonal-mnist-c.txt)
+
+[MNIST-C 数据集](https://zenodo.org/records/3239543) 包含多种受损图像。评测时跳过原图组，取 15 种扰动各 10,000 张，沿用原测试集标签。默认用 NumPy 批量计算并用 Jelly 核对每组前 16 张，加 `--full` 可逐张核对。
+
+```sh
+mkdir -p .cache
+curl -fL 'https://zenodo.org/records/3239543/files/mnist_c.zip?download=1' -o .cache/mnist_c.zip
+uv run --python 3.12 --with-requirements requirements.txt python verify_jelly.py --mnist-c .cache/mnist_c.zip
 ```

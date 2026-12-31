@@ -1,4 +1,0 @@
-QMNIST extra 50000 Python 3.12.16 NumPy 2.5.5
-solstice128.jelly 128 bytes 48432/50000 96.864% Jelly matched 64/64
-j147.jelly 147 bytes 48547/50000 97.094% Jelly matched 64/64
-fixed 427 lost 312 net 115
