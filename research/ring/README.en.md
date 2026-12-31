@@ -18,9 +18,17 @@ The [program](ring46.r4) holds 260 bits of binary weights, 104 bits of instructi
 
 The design combines signed perpendicular comparisons from earlier ByteDigits experiments with a spatial grid and explicitly stored binary decisions. Local Fourier features in digit recognition have [prior literature](https://ijece.iaescore.com/index.php/IJECE/article/view/33638). The entry runs without any other classifier or external weights.
 
+## Heuristic learning and weight optimization
+
+**Do horizontal and vertical strokes need separate numbers?** An early experiment kept one value for how much the horizontal response exceeded the vertical one and another for the reverse. The pixel above would give `(495, 0)`. Ring46 keeps a single signed value, `+495`. Doing the same for the diagonals leaves two numbers per position. The tradeoff is that horizontal and vertical responses in the same region can cancel each other out.
+
+This is where we used [heuristic learning](https://trinkle23897.github.io/learning-beyond-gradients/). We worked with a coding agent to revise the sampling, direction comparisons and spatial pooling in response to validation scores and program size. The selected program extracts 26 values at 13 positions.
+
+**Which values should count toward an 8?** With the representation fixed, the [training script](train.py) fits 260 binary weights to labeled examples. It starts with random weights, uses gradient updates to push them toward zero or one, then rounds them to binary values. The [discrete search](search.py) recombines candidates, flips bits and uses [gradients and curvature](optimization.py) to estimate the cost of changes during [simulated annealing](quench.cpp). Inference reads the learned bits directly from the program.
+
 ## Selection and results
 
-We fit the switches on the first 50,000 MNIST training images using the ByteDigits [bit optimizer](search.py). It starts with random continuous weights, penalizes fractional values, then searches discrete changes. The last 10,000 training images were reused to compare configurations and seeds. Three candidates at 44, 46 and 47 bytes got 9,536, 9,585 and 9,595 validation cases right. We chose the shortest of these above the 95.4% validation target and froze it before scoring this program on the test split. Earlier ByteDigits experiments had public test scores. The training command reproduces the selected run, with seed 312 and 550 search rounds.
+We fit the switches on the first 50,000 MNIST training images using the ByteDigits [bit optimizer](search.py). The last 10,000 training images were reused to compare configurations and seeds. Three candidates at 44, 46 and 47 bytes got 9,536, 9,585 and 9,595 validation cases right. We chose the shortest of these above the 95.4% validation target and froze it before scoring this program on the test split. Earlier ByteDigits experiments had public test scores. The training command reproduces the selected run, with seed 312 and 550 search rounds.
 
 | Split | Correct | Accuracy |
 |---|---:|---:|

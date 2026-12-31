@@ -38,6 +38,16 @@ We designed [Raster4](research/ring/RASTER4.md) for ByteDigits. Each opcode take
 
 The **46-byte [program](research/ring/ring46.r4)** includes every weight and inference instruction. Under the [benchmark rules](https://github.com/paperpaper886/mnist-byte-golf-bench#rules), the **4,580-byte [interpreter](research/ring/raster.py)** is counted separately. It runs on Python and NumPy.
 
+## Vision
+
+**Starting from bits, would a machine invent pixels and strokes?**
+
+The abstractions we find intuitive may be costly for a machine to use. From labeled examples, Ring46 learned how to combine 26 numbers. We still chose what to measure and how many dimensions to use.
+
+We want to extend [heuristic learning](research/ring/README.en.md#heuristic-learning-and-weight-optimization) from rewriting programs to designing the language itself. Given raw signals, feedback and a compute budget, an agent could discover relationships between bits, choose the dimensionality of its representation and turn operations that recur across tasks into new instructions.
+
+Could an instruction invented to recognize pen strokes help a robotic hand sense when an object starts to slip? We want to test these abstractions on unfamiliar tasks like this one and measure how many bytes they save at the same accuracy, counting all the programs and their shared interpreter.
+
 ## Quick start
 
 Run this command with `uv` from the repository root. It downloads and verifies MNIST on first use. Look for `test 9574/10000` in the output.
