@@ -2,14 +2,24 @@
 
 [English](README.en.md) · [训练与对照实验](EXPERIMENTS.md) · [技术来源](SOURCES.md)
 
+## Ring46 · 是 8 还是 9？看最下面这一笔
+
+[Ring46](research/ring/README.md) 用 13 个位置的两种笔画方向差识别手写数字。每个候选数字只存 26 个开关。MNIST 测试集答对 **9,574 / 10,000**，QMNIST 额外五万张答对 **47,674 张**。
+
+[程序](research/ring/ring46.r4)连同全部权重共 **46 字节**。本次实验设计的 [Raster4 解释器](research/ring/raster.py)另计 **4,580 字节**。以上为本地复测结果。
+
+<p align="center"><img width="820" src="research/ring/Ring46-ZH.gif" alt="底部横竖差让手写 8 超过 9"></p>
+
+[方法和对照](research/ring/README.md) · [指令表](research/ring/RASTER4.md) · [复测记录](research/ring/scores.txt)
+
+## Jelly 版本
+
 **Diagonal81 用 81 字节识别手写数字。** 输入是一张 28 × 28 灰度图。43 字节负责处理图像、解码和打分，另外 38 字节存下全部权重。
 
 | 程序 | 大小 | MNIST 测试集 | QMNIST 额外 5 万张 |
 |---|---:|---:|---:|
 | [Diagonal81](entries/diagonal81.jelly) · 新版 | **81 字节** | 95.10% | 94.246% |
 | [j147](entries/j147.jelly) · 旧版最高分 | 147 字节 | **97.54%** | **97.094%** |
-
-<p align="center"><img width="820" src="promo/media/Diagonal81-ZH.gif" alt="从一张手写 8 到十个数字的得分"></p>
 
 [各期动画和生成方法](promo/README.md)
 
