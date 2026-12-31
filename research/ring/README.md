@@ -1,14 +1,12 @@
 # Ring46 · 是 8 还是 9？看最下面这一笔
 
-[English](README.en.md) · [46 字节程序](ring46.r4) · [解释器](raster.py) · [指令表](RASTER4.md) · [逐项成绩](scores.txt)
+[ByteDigits 首页](../../README.md) · [English](README.en.md) · [46 字节程序](ring46.r4) · [解释器](raster.py) · [指令表](RASTER4.md) · [逐项成绩](scores.txt)
 
 Ring46 把一张手写数字图变成 **26 个带正负号的数**。每个候选数字只用 26 位，决定哪些数计入自己的得分。所有候选里，总分最高的胜出。
 
-![从手写 8 下方的一个像素，到改变 8 和 9 排名的一个特征](Ring46-ZH.gif)
-
 ## 从一个像素走到一次判断
 
-动画取 MNIST 测试集索引 61。图上的亮点来自下方那一横。把它放大，中心亮度是 254，周围八个读数如下。横竖各走两格，斜线沿两个轴各走一格。
+[动画](Ring46-ZH.gif)取 MNIST 测试集索引 61。图上的亮点来自下方那一横。把它放大，中心亮度是 254，周围八个读数如下。横竖各走两格，斜线沿两个轴各走一格。
 
 ```text
            13
@@ -71,6 +69,59 @@ Ring46 把一张手写数字图变成 **26 个带正负号的数**。每个候�
 
 对背景变化尤其敏感。改变亮度时为 50.32%，条纹遮挡为 32.15%，雾化为 27.86%。给邻点统一加一个常数时，局部差值可以抵消这个常数，但中心亮度、重心和空间权重都可能变动。
 
-[逐张评测](verify.py)把解释器输出和[直接加减实现](model.py)互相核对。含训练集共 310,000 次预测全部一致，没有最高分并列。全黑图的十个得分均为零，按规则会返回 0。[英文说明中的复现步骤](README.en.md#reproduce)涵盖评测、训练、对照和动画。
+[逐张评测](verify.py)把解释器输出和[直接加减实现](model.py)互相核对。含训练集共 310,000 次预测全部一致，没有最高分并列。全黑图的十个得分均为零，按规则会返回 0。
+
+## 复现
+
+在仓库根目录运行。若本地已安装 Python 3.12 和 NumPy 2.5.5，可直接识别单张图片。`image.npy` 应保存一张 28 × 28 的 `uint8` 灰度图，像素值从 0 到 255，黑底白字。
+
+```sh
+python research/ring/raster.py research/ring/ring46.r4 image.npy
+```
+
+批量复测使用 `uv`。前两条命令分别执行离线测试和固定权重的对照实验。第三条评测 MNIST、额外的 QMNIST 样本和四个方向的平移。[数据加载器](../../data.py)在首次使用时下载并校验数据。
+
+```sh
+uv run --python 3.12 --with-requirements requirements.txt -m unittest research.ring.test_ring
+uv run --python 3.12 --with-requirements requirements.txt -m research.ring.controls
+uv run --python 3.12 --with-requirements requirements.txt -m research.ring.verify --extra
+```
+
+<details>
+<summary>评测 MNIST-C 的 15 种扰动</summary>
+
+从 [Zenodo](https://zenodo.org/records/3239543) 下载压缩包。评测跳过原图组。
+
+```sh
+mkdir -p .cache
+curl -fL 'https://zenodo.org/records/3239543/files/mnist_c.zip?download=1' -o .cache/mnist_c.zip
+uv run --python 3.12 --with-requirements requirements.txt -m research.ring.verify --mnist-c .cache/mnist_c.zip
+```
+
+</details>
+
+<details>
+<summary>重新训练并逐字节比对</summary>
+
+训练需要 C++17 编译器。使用种子 312 和 550 轮搜索，在 Apple 芯片和 Python 3.12.16 上复现了相同的 46 字节。浮点库或编译器设置变化可能改变搜索结果。
+
+```sh
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+uv run --python 3.12 --with-requirements requirements.txt -m research.ring.train
+cmp .cache/retrained/ring46.r4 research/ring/ring46.r4
+```
+
+</details>
+
+<details>
+<summary>重新生成中英文动画</summary>
+
+中文版需要苹方或 Noto Sans CJK 字体。
+
+```sh
+uv run --python 3.12 --with-requirements requirements.txt --with Pillow==12.3.0 -m research.ring.render
+```
+
+</details>
 
 动画取材于 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 的 [MNIST](https://yann.lecun.com/exdb/mnist/)，对原始像素放大、着色并标注。动画按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 提供。

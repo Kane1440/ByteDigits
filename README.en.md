@@ -1,42 +1,51 @@
-# ByteDigits · Ring46
+<h1 align="center">ByteDigits</h1>
 
-[中文](README.md) · [46-byte program](research/ring/ring46.r4) · [Method and experiments](research/ring/README.en.md) · [Instruction set](research/ring/RASTER4.md) · [Scores](research/ring/scores.txt)
+<p align="center">
+  <strong>How small can a vision program be?</strong> · <a href="README.md">中文</a>
+</p>
 
-**Represent each image with 26 numbers. Classify it with 260 switches.** Ring46 gets **9,574 of 10,000** MNIST test images right, for **95.74%** accuracy.
+<p align="center">
+  <a href="research/ring/README.en.md"><strong>Ring46</strong></a> ·
+  <strong>46 bytes</strong> of Raster4 bytecode ·
+  <strong>260</strong> binary weights ·
+  <strong>95.74%</strong> on MNIST
+</p>
 
-<p align="center"><img width="840" src="research/ring/Ring46-EN.gif" alt="Eight neighbors around a stroke, two contrast maps and a switch that changes the prediction from 9 to 8"></p>
+<p align="center">
+  <img width="800" src="research/ring/Ring46-EN.gif" alt="A horizontal stroke near the bottom of a handwritten 8 changes the prediction from 9 to 8">
+</p>
 
-## Why does this 8 look like a 9?
+## How does Ring46 tell an 8 from a 9?
 
-At the marked point, the pixels to the left and right sum to 508. The pixels above and below sum to 13. Their difference, **+495**, is evidence for a horizontal stroke. Comparing the two diagonals gives a second signed number.
+Which details are worth keeping when every byte counts? Ring46 keeps stroke direction and location. At 13 positions it compares horizontal strokes with vertical ones and the two diagonals with each other. That leaves **26 numbers** for the entire image.
 
-Multiply each difference by the center intensity and pool the results at 13 positions after correcting for the digit's location, slant and size. Each digit has 26 switches that select which values to add. **The 8 score includes the bottom-middle horizontal contrast. The 9 score skips it.** Omit this one feature and the model reads the image as a 9. On 10,000 validation images the same change costs 285 net correct predictions. [See the controls](research/ring/controls.txt).
+Each digit has 26 switches that select which numbers to add. The highest score wins. In the animation, the bottom-center contrast adds to the score for 8 while 9 skips it. **Set just that value to zero and the prediction changes from 8 to 9.**
 
-## What fits in 46 bytes?
-
-| Component | Size |
-|---|---:|
-| 10 digits × 26 switches | 260 bits |
-| Instructions and operands | 104 bits |
-| Alignment | 4 bits |
-| **Program** | **368 bits / 46 bytes** |
-
-[Raster4](research/ring/RASTER4.md) is a small language for two-dimensional arrays designed for this experiment. The 46 bytes include all weights and inference instructions. The [interpreter](research/ring/raster.py) adds **4,580 bytes**, bringing the two files to 4,626 bytes before Python and NumPy. The [benchmark](https://github.com/paperpaper886/mnist-byte-golf-bench#rules) counts program bytes. New languages require manual review.
-
-## Reproduce
+## Results
 
 | Dataset | Correct locally | Accuracy |
 |---|---:|---:|
-| MNIST test | 9,574 / 10,000 | 95.74% |
-| QMNIST extra | 47,674 / 50,000 | 95.348% |
-| One pixel in four directions | 38,296 / 40,000 | 95.74% |
+| MNIST test | 9,574 / 10,000 | **95.74%** |
+| QMNIST extra | 47,674 / 50,000 | 95.35% |
+| One-pixel shifts in four directions | 38,296 / 40,000 | 95.74% |
 | MNIST-C, 15 corruptions | 113,845 / 150,000 | 75.90% |
 
-Run these commands from the repository root. The first runs offline tests. The second downloads and checks MNIST and QMNIST on first use. It runs the bytecode on each image and checks the prediction against an independent implementation using pixel sums.
+Background changes are a weakness. Accuracy drops to 27.86% under fog. [Full results](research/ring/scores.txt) · [Benchmark submission #26](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/26)
+
+## How does Raster4 save space?
+
+We designed [Raster4](research/ring/RASTER4.md) for ByteDigits. Each opcode takes four bits. Ring46 samples eight neighbors, extracts both directional contrasts and multiplies them by the center intensity. That sequence fits in **3 bytes**, including operands.
+
+The **46-byte [program](research/ring/ring46.r4)** includes every weight and inference instruction. Under the [benchmark rules](https://github.com/paperpaper886/mnist-byte-golf-bench#rules), the **4,580-byte [interpreter](research/ring/raster.py)** is counted separately. It runs on Python and NumPy.
+
+## Quick start
+
+Run this command with `uv` from the repository root. It downloads and verifies MNIST on first use. Look for `test 9574/10000` in the output.
 
 ```sh
-uv run --python 3.12 --with-requirements requirements.txt python -m unittest research.ring.test_ring
-uv run --python 3.12 --with-requirements requirements.txt python -m research.ring.verify --extra
+uv run --python 3.12 --with-requirements requirements.txt -m research.ring.verify
 ```
 
-[Training, MNIST-C and animation commands](research/ring/README.en.md#reproduce) · [Sources and credits](SOURCES.md) · [Previous main branch](https://github.com/Kane1440/ByteDigits/tree/archive/diagonal81)
+## Research
+
+[Method and controls](research/ring/README.en.md) · [Training and reproduction](research/ring/README.en.md#reproduce) · [Disassembly](research/ring/RASTER4.md#ring46-disassembly) · [Sources](SOURCES.md) · [Earlier versions](https://github.com/Kane1440/ByteDigits/tree/archive/diagonal81)
