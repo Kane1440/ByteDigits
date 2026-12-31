@@ -19,7 +19,9 @@ def norm(f):
     return np.ascontiguousarray(f / np.linalg.norm(f, axis=1, keepdims=True), dtype="f")
 
 
-def init(f, y, h, mask, seed=0, runs=8, nb=1500, steps=450, v=9, reg=0.02):
+def init(
+    f, y, h, mask, seed=0, runs=8, nb=1500, steps=450, v=9, reg=0.02, *, pin_first=True
+):
     """Relax bits to [0, 1], then gradually penalize fractional values."""
     rng = np.random.default_rng(seed)
     d = (h + 9) // 10
@@ -36,7 +38,8 @@ def init(f, y, h, mask, seed=0, runs=8, nb=1500, steps=450, v=9, reg=0.02):
         x = f[j]
         labels = target[j]
         w *= m
-        w[:, 0, 0] = 1.0
+        if pin_first:
+            w[:, 0, 0] = 1.0
         q = x @ (w * (temp * v))
         q -= q.max(axis=2, keepdims=True)
         np.exp(q, out=q)
@@ -98,12 +101,23 @@ def assess(x, y, w, idx):
     )
 
 
-def optimize(f, y, h, seed, steps, parents=None, *, k=26, tail=False, focus="initial"):
+def optimize(
+    f,
+    y,
+    h,
+    seed,
+    steps,
+    parents=None,
+    *,
+    k=26,
+    tail=False,
+    focus="initial",
+    raw_bits=False,
+):
     start = time.time()
     rng = np.random.default_rng(seed)
     d = (h + 9) // 10
-    # The second population gives the last digit a shorter prefix. The final
-    # program always uses the balanced mask defined by Jelly's split-evenly.
+    # A final short row and a balanced split are two distinct layouts.
     mask = np.arange(d)[:, None] + np.arange(10) * d < h if tail else layout(h)
     merge_rows = focus != "initial"
     margin = focus == "margin"
@@ -119,15 +133,26 @@ def optimize(f, y, h, seed, steps, parents=None, *, k=26, tail=False, focus="ini
         if key in seen:
             return
         seen.add(key)
-        bits = pack(w, mask)
-        if len(bits) > packlen or 127 in bits or w[0, 0] != 1:
-            return
+        # A raw matrix has no leading sentinel or forbidden literal bytes.
+        if not raw_bits:
+            bits = pack(w, mask)
+            if len(bits) > packlen or 127 in bits or w[0, 0] != 1:
+                return
         pool[key] = (assess(f, y, w, idx), w)
 
     if parents is None:
         for rep, penalty in enumerate([0.006, 0.012, 0.023]):
             raw = init(
-                f, y, h, mask, seed + rep * 73, runs=16, nb=1250, steps=450, reg=penalty
+                f,
+                y,
+                h,
+                mask,
+                seed + rep * 73,
+                runs=16,
+                nb=1250,
+                steps=450,
+                reg=penalty,
+                pin_first=not raw_bits,
             )
             for w in raw:
                 if rep == 0:

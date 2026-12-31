@@ -1,0 +1,7 @@
+validation 10000, fixed weights, no refitting
+case     correct   lost   gained   prediction_changes
+full         9585       0        0                0
+no_axial     5907    3765       87             4046
+no_diagonal  8825     855       95             1058
+no_item_13   9300     319       34              423
+no_deskew    9126     535       76              673
