@@ -124,8 +124,8 @@ def main():
         "--size",
         nargs="+",
         type=int,
-        choices=[82, 147],
-        default=[82],
+        choices=[81, 147],
+        default=[81],
     )
     p.add_argument(
         "--full",

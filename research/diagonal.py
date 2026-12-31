@@ -5,12 +5,12 @@ import numpy as np
 import jelly
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = "Z+Ɲ$8¡½æịƝZṠæị¥Ɲ²µ⁹×þ6÷⁵ÆSḋ€µ⁺Æiµ“"
+PREFIX = "Z+Ɲ$8¡½æịƝZṠæị¥Ɲ²µ⁹×þ5÷⁵ÆSḋ€µ⁺Æiµ“"
 SUFFIX = "’Bœs⁵ḋFM’"
 BASIS = np.sin(np.arange(1, 7)[:, None] * np.arange(1, 24) / 10)
 
 
-def extract(images, *, three_corners=False):
+def extract(images, *, three_corners=False, width=5):
     """NumPy mirror of the Jelly front end, including the flattening order."""
     z = images.astype(np.float64)
     for _ in range(8):
@@ -26,13 +26,14 @@ def extract(images, *, three_corners=False):
     # Keep the multiplication order used to train the saved programs.
     cross = ((c - b) + 1j * (a - d)).transpose(0, 2, 1)
     tensor = -(cross**2)
-    return (BASIS @ tensor @ BASIS.T).copy().view(np.float64).reshape(len(z), 72)
+    basis = BASIS[:width]
+    return (basis @ tensor @ basis.T).copy().view(np.float64).reshape(len(z), -1)
 
 
-def features(images, *, three_corners=False):
+def features(images, *, three_corners=False, width=5):
     return np.concatenate(
         [
-            extract(images[i : i + 500], three_corners=three_corners)
+            extract(images[i : i + 500], three_corners=three_corners, width=width)
             for i in range(0, len(images), 500)
         ]
     )

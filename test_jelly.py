@@ -16,7 +16,7 @@ class DiagonalTests(unittest.TestCase):
         )
 
     def test_stencil(self):
-        # Check all 72 channels, not just the winning digit, including zero cells.
+        # Check all 50 channels, not just the winning digit, including zero cells.
         for img in [
             self.x[0],
             np.eye(28, dtype="B") * 255,
@@ -27,8 +27,14 @@ class DiagonalTests(unittest.TestCase):
                 extract(img[None])[0], measured, rtol=1e-10, atol=1e-6
             )
 
+    def test_shared_frequencies(self):
+        larger = extract(self.x, width=6).reshape(len(self.x), 6, 6, 2)
+        shared = larger[:, :5, :5].reshape(len(self.x), 50)
+        np.testing.assert_allclose(shared, extract(self.x), rtol=1e-10, atol=1e-6)
+        np.testing.assert_array_equal(layout(302).sum(0), [31, 31] + [30] * 8)
+
     def test_pack_and_answer(self):
-        size, bits = 82, 310
+        size, bits = 81, 302
         raw = (ROOT / "entries" / f"diagonal{size}.jelly").read_bytes()
         self.assertEqual(len(raw), size)
         weights = unpack(raw)
@@ -41,7 +47,7 @@ class DiagonalTests(unittest.TestCase):
         )
 
     def test_invalid_encoding(self):
-        raw = (ROOT / "entries/diagonal82.jelly").read_bytes()
+        raw = (ROOT / "entries/diagonal81.jelly").read_bytes()
         for value in (127, 250, 255):
             with self.assertRaises(ValueError):
                 unpack(raw[: len(PREFIX)] + bytes([value]) + raw[len(PREFIX) + 1 :])

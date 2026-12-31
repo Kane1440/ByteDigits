@@ -1,5 +1,5 @@
-diagonal82.jelly 82 bytes 506ad677fa670729e95942af09eab8252c1b8d9de9cc315f480ef60c7881fe7d
-diagonal82.jelly test 9500/10000 95.000% ties 0 Jelly checked 10000 predictions 9f7829f31781f750ea0f26d60468838c1ebb9ca1ae4b788d2a7de1cdc937b459
-diagonal82.jelly train 56548/60000 94.247% ties 0 Jelly checked 0 predictions 9f6e3a1b6b11d3c31d2f824561dc1106879e1987026c8c36d03149589244634c
-diagonal82.jelly extra 47162/50000 94.324% ties 0 Jelly checked 64 predictions 2e108bef9dd685f6684fce6b4f4648332115011fe10d565e9adf00563c8d3252
-diagonal82.jelly shift 36905/40000 92.263% ties 0 Jelly checked 0 predictions 3b5addfdc687882e95bccaa58934a2e3866bba26e13050bc9e2236a9d6c1c358
+diagonal81.jelly 81 bytes 247e5750a68debcffac6ddeb1a03052f15dee43055a37591b2ff2cde1d97a03e
+diagonal81.jelly test 9510/10000 95.100% ties 0 Jelly checked 10000 predictions eecbfd337475ab3eb15c97db9ea4c7f30d46d3382d216391fed5eefafdc67613
+diagonal81.jelly train 56546/60000 94.243% ties 0 Jelly checked 0 predictions 54d2b0afdc5eca00efd4aee679a0ab1698cc7f4810c40477d301cded4ef96f4e
+diagonal81.jelly extra 47123/50000 94.246% ties 0 Jelly checked 64 predictions 964edbb7fc1be0437f081122b49baac3a7c1e23b22ab5e9e41a7d76858825a20
+diagonal81.jelly shift 37126/40000 92.815% ties 0 Jelly checked 0 predictions 75dbd933f6685cd6ceaec800e7509011a1b1e38c64b07a1ad3e50b29b9f759f9
