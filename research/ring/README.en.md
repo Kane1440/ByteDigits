@@ -22,7 +22,7 @@ The design combines signed perpendicular comparisons from earlier ByteDigits exp
 
 ## Selection and results
 
-We fit the switches on the first 50,000 MNIST training images using the ByteDigits [bit optimizer](../train_diagonal.py) in raw-bit mode. It starts with random continuous weights, penalizes fractional values, then searches discrete changes. The last 10,000 training images were reused to compare configurations and seeds. Three candidates at 44, 46 and 47 bytes got 9,536, 9,585 and 9,595 validation cases right. We chose the shortest of these above the 95.4% validation target and froze it before scoring this program on the test split. Earlier ByteDigits experiments had public test scores. The training command reproduces the selected run, with seed 312 and 550 search rounds.
+We fit the switches on the first 50,000 MNIST training images using the ByteDigits [bit optimizer](search.py) in raw-bit mode. It starts with random continuous weights, penalizes fractional values, then searches discrete changes. The last 10,000 training images were reused to compare configurations and seeds. Three candidates at 44, 46 and 47 bytes got 9,536, 9,585 and 9,595 validation cases right. We chose the shortest of these above the 95.4% validation target and froze it before scoring this program on the test split. Earlier ByteDigits experiments had public test scores. The training command reproduces the selected run, with seed 312 and 550 search rounds.
 
 | Split | Correct | Accuracy |
 |---|---:|---:|
@@ -56,7 +56,7 @@ curl -fL 'https://zenodo.org/records/3239543/files/mnist_c.zip?download=1' -o .c
 uv run --python 3.12 --with numpy==2.5.5 python -m research.ring.verify --mnist-c .cache/mnist_c.zip
 ```
 
-Training uses the repository's shared optimizer, a C++17 compiler and the packages in [requirements.txt](../../requirements.txt). The selected run reproduced the exact file on Apple silicon with Python 3.12.16. Different floating-point libraries or compiler settings may change the optimization path. The renderer also needs Pillow and a CJK font such as PingFang SC or Noto Sans CJK for Chinese.
+Training uses the [bit optimizer](search.py), a C++17 compiler and the pinned NumPy version in [requirements.txt](../../requirements.txt). The selected run reproduced the exact file on Apple silicon with Python 3.12.16. Different floating-point libraries or compiler settings may change the optimization path. The renderer also needs Pillow and a CJK font such as PingFang SC or Noto Sans CJK for Chinese.
 
 ```sh
 export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1

@@ -2,23 +2,16 @@
 
 import argparse
 from pathlib import Path
-import sys
 
 import numpy as np
 
 from data import ROOT, mnist
-from research.ring import model
-
-sys.path.insert(0, str(ROOT / "research"))
-import train_diagonal as search  # noqa: E402
+from research.ring import model, search
 
 
-def fit(x, y, geom, seed, rounds, focus="margin"):
+def fit(x, y, geom, seed, rounds):
     f = geom.features(x, training=True)
-    bank = search.optimize(
-        f, y, 10 * geom.width, seed, rounds, focus=focus, raw_bits=True
-    )
-    return bank[0]
+    return search.optimize(f, y, seed, rounds)
 
 
 def main():

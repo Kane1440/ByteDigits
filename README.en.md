@@ -1,46 +1,42 @@
-# ByteDigits
+# ByteDigits · Ring46
 
-[中文](README.md) · [Training and controls](EXPERIMENTS.md) · [Sources](SOURCES.md)
+[中文](README.md) · [46-byte program](research/ring/ring46.r4) · [Method and experiments](research/ring/README.en.md) · [Instruction set](research/ring/RASTER4.md) · [Scores](research/ring/scores.txt)
 
-## Ring46 · Why does the bottom stroke turn a 9 into an 8?
+**Represent each image with 26 numbers. Classify it with 260 switches.** Ring46 gets **9,574 of 10,000** MNIST test images right, for **95.74%** accuracy.
 
-[Ring46](research/ring/README.en.md) compares two pairs of stroke directions at 13 positions. Each digit gets just 26 switches. It correctly identifies **9,574 of 10,000** MNIST test images and **47,674 of 50,000** additional QMNIST images.
+<p align="center"><img width="840" src="research/ring/Ring46-EN.gif" alt="Eight neighbors around a stroke, two contrast maps and a switch that changes the prediction from 9 to 8"></p>
 
-The [program](research/ring/ring46.r4) takes **46 bytes** including every weight. The custom [Raster4 interpreter](research/ring/raster.py) adds **4,580 bytes**. These results were measured locally.
+## Why does this 8 look like a 9?
 
-<p align="center"><img width="820" src="research/ring/Ring46-EN.gif" alt="The bottom horizontal contrast changes an MNIST prediction from 9 to 8"></p>
+At the marked point, the pixels to the left and right sum to 508. The pixels above and below sum to 13. Their difference, **+495**, is evidence for a horizontal stroke. Comparing the two diagonals gives a second signed number.
 
-[Method and reproduction](research/ring/README.en.md) · [Instruction reference](research/ring/RASTER4.md) · [Verification log](research/ring/scores.txt)
+Multiply each difference by the center intensity and pool the results at 13 positions after correcting for the digit's location, slant and size. Each digit has 26 switches that select which values to add. **The 8 score includes the bottom-middle horizontal contrast. The 9 score skips it.** Omit this one feature and the model reads the image as a 9. On 10,000 validation images the same change costs 285 net correct predictions. [See the controls](research/ring/controls.txt).
 
-## Jelly programs
+## What fits in 46 bytes?
 
-**Diagonal81 recognizes handwritten digits in 81 bytes.** It takes one 28 × 28 grayscale image. Image processing, decoding and scoring take 43 bytes. The remaining 38 bytes store all the weights.
+| Component | Size |
+|---|---:|
+| 10 digits × 26 switches | 260 bits |
+| Instructions and operands | 104 bits |
+| Alignment | 4 bits |
+| **Program** | **368 bits / 46 bytes** |
 
-| Program | Size | MNIST test | QMNIST extra 50k |
-|---|---:|---:|---:|
-| [Diagonal81](entries/diagonal81.jelly) · Current | **81 bytes** | 95.10% | 94.246% |
-| [j147](entries/j147.jelly) · Previous best | 147 bytes | **97.54%** | **97.094%** |
+[Raster4](research/ring/RASTER4.md) is a small language for two-dimensional arrays designed for this experiment. The 46 bytes include all weights and inference instructions. The [interpreter](research/ring/raster.py) adds **4,580 bytes**, bringing the two files to 4,626 bytes before Python and NumPy. The [benchmark](https://github.com/paperpaper886/mnist-byte-golf-bench#rules) counts program bytes. New languages require manual review.
 
-[All animations and rendering instructions](promo/README.md)
+## Reproduce
 
-## Reading a stroke with two diagonals
+| Dataset | Correct locally | Accuracy |
+|---|---:|---:|
+| MNIST test | 9,574 / 10,000 | 95.74% |
+| QMNIST extra | 47,674 / 50,000 | 95.348% |
+| One pixel in four directions | 38,296 / 40,000 | 95.74% |
+| MNIST-C, 15 corruptions | 113,845 / 150,000 | 75.90% |
 
-The two sides of a stroke have opposite brightness gradients. Diagonal81 measures both diagonal differences in a 2 × 2 cell, combines them into a complex number and squares it. Opposite edges then reinforce each other. After low-frequency projection, 302 binary weights score all ten digits.
-
-Training explores two projection grids. We transfer matching frequency pairs from the larger grid to the smaller one, then recombine weights by feature and by digit. Inference uses only a 5 × 5 grid. [See training and controls](EXPERIMENTS.md#training).
-
-Across [15 MNIST-C corruptions](results/diagonal-mnist-c.txt), Diagonal81 scored **81.10%** on average. Accuracy ranged from 94.38% for brightness changes to 41.53% for translation. [Evaluation details](EXPERIMENTS.md#mnist-c)
-
-## Verify
-
-Run these commands from the repository root to print the current source and verify the two programs. The first evaluation downloads and checks the data.
+Run these commands from the repository root. The first runs offline tests. The second downloads and checks MNIST and QMNIST on first use. It runs the bytecode on each image and checks the prediction against an independent implementation using pixel sums.
 
 ```sh
-uv run --python 3.12 --with-requirements requirements.txt python verify_jelly.py --source
-uv run --python 3.12 --with-requirements requirements.txt python verify_jelly.py --full --extra
-uv run --python 3.12 --with-requirements requirements.txt python verify_jelly.py --size 147 --full
+uv run --python 3.12 --with-requirements requirements.txt python -m unittest research.ring.test_ring
+uv run --python 3.12 --with-requirements requirements.txt python -m research.ring.verify --extra
 ```
 
-The original Jelly interpreter checked all 10,000 MNIST test predictions per program. NumPy scored QMNIST, with the first 64 predictions per program checked in Jelly. Sizes include code and weights in Jelly's single-byte code page. Training uses only MNIST training data. We inspected public test scores during development.
-
-[Diagonal81 results](results/diagonal.txt) · [Training code](research/train_diagonal.py) · [j147 results](results/j147.txt) · [j147 demo](promo/media/ByteDigits-EN-loop.gif)
+[Training, MNIST-C and animation commands](research/ring/README.en.md#reproduce) · [Sources and credits](SOURCES.md) · [Previous main branch](https://github.com/Kane1440/ByteDigits/tree/archive/diagonal81)

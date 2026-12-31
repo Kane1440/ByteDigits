@@ -7,8 +7,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from data import mnist
-from promo import render_diagonal as art
-from promo.render_diagonal import (
+from research.ring import drawing as art
+from research.ring.drawing import (
     W,
     H,
     BLUE,

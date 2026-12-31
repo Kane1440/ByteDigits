@@ -1,3 +1,0 @@
-train 60000 three 56527 four 56546 fixed 704 lost 685
-test 10000 three 9500 four 9510 fixed 101 lost 91
-extra 50000 three 47079 four 47123 fixed 593 lost 549

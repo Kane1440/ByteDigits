@@ -1,17 +1,17 @@
 # Sources and credits
 
-## Diagonal
+## Method
 
-The local differences are the classical [Roberts cross](https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm). Diagonal computes both differences with complex constructors, squares the result to merge opposite gradient directions and jointly searches the remaining binary weights as the file shrinks. [A paired experiment](EXPERIMENTS.md#controls) measures the effect of using all four pixels.
+The ByteDigits experiments compared local stroke directions using two perpendicular pairs. Ring46 keeps their signed differences and computes them together with a single Fourier mode over eight samples. It pools them at 13 locations and stores an explicit 10-by-26 bit matrix. The [instruction reference](research/ring/RASTER4.md) gives the exact equations. There is prior work on [local Fourier features for handwritten digits](https://ijece.iaescore.com/index.php/IJECE/article/view/33638).
 
-The community [78-byte](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/6), [79-byte](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/17) and [78-byte v3](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/22) discussions informed our exploration of smoothing, sine projections and binary packing. A published program helped check an early feature implementation. Diagonal training starts from random values and uses MNIST training images. It reads no published programs, pretrained weights or teacher predictions.
-
-## j147
-
-The historical search started with the 72 weight codes and sine projection of [Solstice's 128-byte Jelly program](https://x.com/SolsticeEm73365/status/2137422133123063925). ByteDigits optimized and extended the weight vector to 87 codes and scaled the deskew denominator by the image's total brightness. The [original training record](https://github.com/Kane1440/ByteDigits/blob/30dea3e727f9159e062832f3b0a45afedcc7dc4e/EXPERIMENTS.md#jelly-in-147-bytes) remains in Git history.
+The [optimizer](research/ring/search.py) adapts the project's earlier [binary weight search](https://github.com/Kane1440/ByteDigits/blob/afb38b78fafeaaa6688f928a5c6e5fdf0ecabebd/research/train_diagonal.py) to a dense binary matrix. The selected run starts with random weights. Its inputs are the first 50,000 MNIST training images and their labels. We used the remaining 10,000 training images for selection. We had seen public scores for earlier ByteDigits programs. Ring46 uses no external classifier, teacher predictions or pretrained weights. Development and evaluation used OpenAI Codex.
 
 ## Evaluation
 
-The [benchmark](https://github.com/paperpaper886/mnist-byte-golf-bench) counts the original program file, including all weights. The interpreter is excluded. The [Jelly interpreter](https://github.com/DennisMitchell/jelly/tree/70c9fd93ab009c05dc396f8cc091f72b212fb188) defines the single-byte code page.
+The [benchmark](https://github.com/paperpaper886/mnist-byte-golf-bench#rules) includes weights in the program size and excludes the language and its libraries. Raster4 was designed for this experiment. Its [interpreter](research/ring/raster.py) contains image-processing operations, including Gaussian pooling. The [program](research/ring/ring46.r4) supplies the processing sequence, geometry, number of classes and every trained bit. The two files are 4,580 and 46 bytes respectively.
 
-[MNIST](https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz) is the Keras archive. For [QMNIST](https://github.com/facebookresearch/qmnist#21-using-the-qmnist-extended-testing-set) only the last 50,000 test images are scored. [The data loader](data.py) verifies downloads by SHA-256. The repository includes no dataset archives.
+The [data loader](data.py) checks the SHA-256 of the [Keras MNIST archive](https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz) and [QMNIST](https://github.com/facebookresearch/qmnist). QMNIST uses the last 50,000 test images, excluding the first 10,000 that reconstruct MNIST. The [MNIST-C](https://zenodo.org/records/3239543) measurement excludes the identity split. The repository contains no dataset archives.
+
+## Animations
+
+The [Chinese](research/ring/Ring46-ZH.gif) and [English](research/ring/Ring46-EN.gif) animations enlarge and annotate test example 61 from [MNIST](https://yann.lecun.com/exdb/mnist/) by Yann LeCun, Corinna Cortes and Christopher J. C. Burges. The animations are available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

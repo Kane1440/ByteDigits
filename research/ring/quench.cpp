@@ -1,5 +1,5 @@
 // A binary move updates the whole gradient in O(bits) on this local quadratic.
-// Never flip the leading bit, which would move every class boundary in the decoder.
+// Each local run holds the first bit fixed. Initialization and crossover can change it.
 #include <algorithm>
 #include <cmath>
 #include <numeric>
